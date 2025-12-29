@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alien Planet Survival</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 50%, #0a1a1a 100%);
+            color: #00ff88;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(10, 10, 20, 0.9);
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00ff88;
+            color: #00ffaa;
+        }
+
+        .lives-counter {
+            text-align: center;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid #ff0044;
+            border-radius: 5px;
+            color: #ff4466;
+        }
+
+        .lives-counter.critical {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .story-text {
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 20, 20, 0.5);
+            border-left: 4px solid #00ff88;
+            color: #aaffdd;
+        }
+
+        .warning-message {
+            font-size: 1.2em;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(255, 0, 0, 0.3);
+            border: 2px solid #ff0044;
+            border-radius: 5px;
+            color: #ff6688;
+            text-align: center;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-button {
+            padding: 15px 20px;
+            font-size: 1em;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 100, 80, 0.3);
+            color: #00ff88;
+            border: 2px solid #00ff88;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .choice-button:hover {
+            background: rgba(0, 255, 136, 0.2);
+            transform: translateX(10px);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+        }
+
+        .game-over {
+            text-align: center;
+            font-size: 1.5em;
+            color: #ff4466;
+            margin-top: 20px;
+        }
+
+        .restart-button {
+            display: block;
+            margin: 20px auto;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 100, 80, 0.5);
+            color: #00ff88;
+            border: 2px solid #00ff88;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .restart-button:hover {
+            background: rgba(0, 255, 136, 0.3);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="title">ALIEN PLANET SURVIVAL</h1>
+        <div class="lives-counter" id="livesCounter">Lives: 3</div>
+        <div class="story-text" id="storyText"></div>
+        <div class="choices" id="choicesContainer"></div>
+    </div>
+
+    <script>
+        const gameData = {
+            "maxLives": 3,
+            "startScene": "start",
+            "scenes": {
+                "start": {
+                    "text": "Your escape pod crashes on an unknown alien planet. The sky is a sickly purple, and strange bioluminescent plants pulse in the darkness. Your ship's AI is offline, and you're alone. You see three paths ahead: a dark cave entrance, a glowing forest, and what appears to be ancient ruins.",
+                    "choices": [
+                        {
+                            "text": "Enter the dark cave - it might provide shelter",
+                            "nextScene": "cave",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Explore the glowing forest - the light might be safe",
+                            "nextScene": "forest",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Investigate the ancient ruins - there might be technology",
+                            "nextScene": "ruins",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "cave": {
+                    "text": "The cave is damp and cold. Strange echoes bounce off the walls. As you venture deeper, you notice claw marks on the walls and a faint growling sound. Suddenly, you see two tunnels branching off.",
+                    "choices": [
+                        {
+                            "text": "Follow the left tunnel where you hear water dripping",
+                            "nextScene": "underground_lake",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Take the right tunnel toward the growling sound",
+                            "nextScene": "creature_encounter",
+                            "lifeCost": 1,
+                            "damageMessage": "A massive alien creature lunges at you! You barely dodge, but it scratches your arm deeply. You've lost a life!"
+                        },
+                        {
+                            "text": "Return to the surface",
+                            "nextScene": "start",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "forest": {
+                    "text": "The glowing plants illuminate your path with an eerie blue light. The air is thick with spores that make you dizzy. You stumble upon a clearing where you see a crashed alien vessel, partially overgrown with vegetation.",
+                    "choices": [
+                        {
+                            "text": "Investigate the alien vessel carefully",
+                            "nextScene": "alien_ship",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Touch the glowing plants to study them",
+                            "nextScene": "plant_poison",
+                            "lifeCost": 1,
+                            "damageMessage": "The plant releases toxic spores directly into your face! You collapse, coughing violently. You've lost a life!"
+                        },
+                        {
+                            "text": "Continue deeper into the forest",
+                            "nextScene": "forest_deep",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "ruins": {
+                    "text": "The ruins are massive, built from a black stone that seems to absorb light. Strange symbols cover the walls, and you feel like you're being watched. In the center, there's a pedestal with a glowing crystal.",
+                    "choices": [
+                        {
+                            "text": "Take the crystal - it might be valuable",
+                            "nextScene": "crystal_trap",
+                            "lifeCost": 1,
+                            "damageMessage": "As you grab the crystal, the pedestal activates a defense mechanism! Energy bolts shoot out, throwing you backward. You've lost a life!"
+                        },
+                        {
+                            "text": "Study the symbols on the walls",
+                            "nextScene": "ancient_knowledge",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Leave the ruins immediately",
+                            "nextScene": "start",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "underground_lake": {
+                    "text": "You discover a vast underground lake with bioluminescent creatures swimming in it. The water looks clean, and you're desperately thirsty. On the far shore, you see what might be an exit tunnel.",
+                    "choices": [
+                        {
+                            "text": "Drink the water - you need hydration",
+                            "nextScene": "water_safe",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Swim across to the exit tunnel",
+                            "nextScene": "escape_route",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Try to catch one of the glowing creatures",
+                            "nextScene": "creature_attack",
+                            "lifeCost": 1,
+                            "damageMessage": "The creature releases an electric shock! You're stunned and barely make it back to shore. You've lost a life!"
+                        }
+                    ]
+                },
+                "creature_encounter": {
+                    "text": "You manage to escape back to the main cave, but you're injured and shaken. You need to decide your next move carefully.",
+                    "choices": [
+                        {
+                            "text": "Bandage your wound and rest",
+                            "nextScene": "cave",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Push forward despite the injury",
+                            "nextScene": "underground_lake",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "alien_ship": {
+                    "text": "Inside the alien vessel, you find a working communication device and a map showing a rescue beacon location. You also discover alien technology that could help you survive.",
+                    "choices": [
+                        {
+                            "text": "Activate the rescue beacon",
+                            "nextScene": "victory",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Explore more of the ship first",
+                            "nextScene": "ship_treasure",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "plant_poison": {
+                    "text": "When you recover, you feel weaker but manage to stumble away from the dangerous flora. You need to find safety.",
+                    "choices": [
+                        {
+                            "text": "Find shelter to recover",
+                            "nextScene": "forest",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Keep moving despite the poison",
+                            "nextScene": "forest_deep",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "forest_deep": {
+                    "text": "Deeper in the forest, you find a natural spring and edible-looking fruits. The area seems peaceful, almost too peaceful. You could rest here or continue exploring.",
+                    "choices": [
+                        {
+                            "text": "Rest and eat the fruits",
+                            "nextScene": "forest_rest",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Continue exploring",
+                            "nextScene": "alien_ship",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "crystal_trap": {
+                    "text": "The crystal shatters, but you notice a hidden passage has opened. Despite your injuries, you can continue.",
+                    "choices": [
+                        {
+                            "text": "Enter the hidden passage",
+                            "nextScene": "secret_chamber",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Flee the ruins",
+                            "nextScene": "start",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "ancient_knowledge": {
+                    "text": "The symbols tell a story of an ancient civilization that once thrived here. You learn about safe paths through the planet and the location of a working spaceport. This knowledge could save your life.",
+                    "choices": [
+                        {
+                            "text": "Follow the map to the spaceport",
+                            "nextScene": "spaceport",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Explore more of the ruins",
+                            "nextScene": "secret_chamber",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "water_safe": {
+                    "text": "The water is refreshing and safe! You feel revitalized. The bioluminescent creatures seem friendly, almost guiding you toward the exit tunnel.",
+                    "choices": [
+                        {
+                            "text": "Follow the creatures to the exit",
+                            "nextScene": "escape_route",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "escape_route": {
+                    "text": "The tunnel leads you to the surface near the ancient ruins. You now have a better understanding of the planet's layout and can see a structure in the distance that might be a spaceport.",
+                    "choices": [
+                        {
+                            "text": "Head toward the spaceport",
+                            "nextScene": "spaceport",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Investigate the ruins first",
+                            "nextScene": "ruins",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "creature_attack": {
+                    "text": "Your muscles ache from the shock, but you're alive. You need to be more careful.",
+                    "choices": [
+                        {
+                            "text": "Rest and recover",
+                            "nextScene": "underground_lake",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "ship_treasure": {
+                    "text": "You find advanced medical supplies and a working energy weapon. These items significantly improve your chances of survival. You also locate the rescue beacon controls.",
+                    "choices": [
+                        {
+                            "text": "Activate the rescue beacon now",
+                            "nextScene": "victory",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "forest_rest": {
+                    "text": "The fruits are delicious and restore your energy. As you rest, you notice the forest has a natural rhythm - it's safer during certain times. You feel ready to continue your journey.",
+                    "choices": [
+                        {
+                            "text": "Continue exploring the forest",
+                            "nextScene": "alien_ship",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Leave the forest",
+                            "nextScene": "start",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "secret_chamber": {
+                    "text": "The hidden chamber contains ancient alien technology, including a working teleporter. You could use it to reach the spaceport instantly, or explore what else is here.",
+                    "choices": [
+                        {
+                            "text": "Use the teleporter to reach the spaceport",
+                            "nextScene": "spaceport",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Study the technology further",
+                            "nextScene": "tech_discovery",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "spaceport": {
+                    "text": "You reach the ancient spaceport! Most of it is in ruins, but you find a functional escape shuttle. It has enough fuel for one launch. You've made it!",
+                    "choices": [
+                        {
+                            "text": "Launch the shuttle and escape",
+                            "nextScene": "victory",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "tech_discovery": {
+                    "text": "You discover blueprints for advanced technology and a personal shield generator that still works. With this protection, you feel confident exploring more of the planet.",
+                    "choices": [
+                        {
+                            "text": "Head to the spaceport with your new gear",
+                            "nextScene": "spaceport",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "victory": {
+                    "text": "SUCCESS! You've activated the rescue beacon and a ship is on its way. Against all odds, you survived the alien planet. As you wait for rescue, you reflect on your harrowing journey through this hostile world. You made it out alive!",
+                    "choices": [
+                        {
+                            "text": "Play Again",
+                            "nextScene": "start",
+                            "lifeCost": 0,
+                            "restart": true
+                        }
+                    ]
+                }
+            }
+        };
+
+        let currentLives = gameData.maxLives;
+        let currentScene = gameData.startScene;
+
+        function updateLivesDisplay() {
+            const livesCounter = document.getElementById('livesCounter');
+            livesCounter.textContent = `Lives: ${currentLives}`;
+            if (currentLives <= 1) {
+                livesCounter.classList.add('critical');
+            } else {
+                livesCounter.classList.remove('critical');
+            }
+        }
+
+        function displayScene(sceneId, damageMessage = null) {
+            const scene = gameData.scenes[sceneId];
+            const storyText = document.getElementById('storyText');
+            const choicesContainer = document.getElementById('choicesContainer');
+
+            let displayText = scene.text;
+            
+            if (damageMessage) {
+                displayText = `<div class="warning-message">${damageMessage}</div>${scene.text}`;
+            }
+
+            storyText.innerHTML = displayText;
+            choicesContainer.innerHTML = '';
+
+            scene.choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-button';
+                button.textContent = choice.text;
+                
+                button.addEventListener('click', () => {
+                    if (choice.restart) {
+                        currentLives = gameData.maxLives;
+                        currentScene = gameData.startScene;
+                        updateLivesDisplay();
+                        displayScene(currentScene);
+                        return;
+                    }
+
+                    currentLives -= choice.lifeCost;
+                    updateLivesDisplay();
+
+                    if (currentLives <= 0) {
+                        gameOver();
+                    } else {
+                        currentScene = choice.nextScene;
+                        displayScene(currentScene, choice.damageMessage || null);
+                    }
+                });
+
+                choicesContainer.appendChild(button);
+            });
+        }
+
+        function gameOver() {
+            const storyText = document.getElementById('storyText');
+            const choicesContainer = document.getElementById('choicesContainer');
+
+            storyText.innerHTML = '<div class="game-over">GAME OVER<br><br>You succumbed to the dangers of the alien planet. Your story ends here in the darkness...</div>';
+            choicesContainer.innerHTML = '';
+
+            const restartButton = document.createElement('button');
+            restartButton.className = 'restart-button';
+            restartButton.textContent = 'Restart Game';
+            restartButton.addEventListener('click', () => {
+                currentLives = gameData.maxLives;
+                currentScene = gameData.startScene;
+                updateLivesDisplay();
+                displayScene(currentScene);
+            });
+
+            choicesContainer.appendChild(restartButton);
+        }
+
+        // Initialize game
+        updateLivesDisplay();
+        displayScene(currentScene);
+    </script>
+</body>
+</html>
