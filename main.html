@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alien Planet Survival</title>
+    <title>Cesta na měsíc planety Anděl</title>
     <style>
         * {
             margin: 0;
@@ -40,14 +41,25 @@
             color: #00ffaa;
         }
 
-        .lives-counter {
-            text-align: center;
-            font-size: 1.5em;
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
             margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .lives-counter,
+        .checkpoint-indicator {
+            flex: 1;
+            text-align: center;
+            font-size: 1.2em;
             padding: 10px;
+            border-radius: 5px;
+        }
+
+        .lives-counter {
             background: rgba(255, 0, 0, 0.2);
             border: 1px solid #ff0044;
-            border-radius: 5px;
             color: #ff4466;
         }
 
@@ -55,9 +67,38 @@
             animation: pulse 1s infinite;
         }
 
+        .checkpoint-indicator {
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid #00ff88;
+            color: #00ffaa;
+        }
+
+        .checkpoint-indicator.active {
+            animation: glow 2s ease-in-out;
+        }
+
         @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 5px rgba(0, 255, 136, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+            }
         }
 
         .story-text {
@@ -83,9 +124,29 @@
             animation: fadeIn 0.5s;
         }
 
+        .checkpoint-message {
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 255, 136, 0.2);
+            border: 2px solid #00ff88;
+            border-radius: 5px;
+            color: #00ffaa;
+            text-align: center;
+            animation: fadeIn 0.5s;
+        }
+
         @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
         }
 
         .choices {
@@ -139,10 +200,14 @@
         }
     </style>
 </head>
+
 <body>
     <div class="game-container">
-        <h1 class="title">ALIEN PLANET SURVIVAL</h1>
-        <div class="lives-counter" id="livesCounter">Lives: 3</div>
+        <h1 class="title">Cesta na měsíc planety Anděl</h1>
+        <div class="status-bar">
+            <div class="lives-counter" id="livesCounter">Životy: 3</div>
+            <div class="checkpoint-indicator" id="checkpointIndicator">Žádný záchytný bod</div>
+        </div>
         <div class="story-text" id="storyText"></div>
         <div class="choices" id="choicesContainer"></div>
     </div>
@@ -153,328 +218,1390 @@
             "startScene": "start",
             "scenes": {
                 "start": {
-                    "text": "Your escape pod crashes on an unknown alien planet. The sky is a sickly purple, and strange bioluminescent plants pulse in the darkness. Your ship's AI is offline, and you're alone. You see three paths ahead: a dark cave entrance, a glowing forest, and what appears to be ancient ruins.",
+                    "text": "Hala korporace RELAX CZ/SK je naplněna tlumeným světlem a tichým šumem klimatizace.<BR/>Vesmírný Komandér Dalík vstoupí na pódium a jeho výraz dává jasně najevo, že to co chce říct není nic zanedbatelného!<BR/>„Dobrovolníci z @RELAX člen !\" Zahřímá „Na měsíci u planety Anděl se nachází Modrý krystal. Kdo si troufá ho pro nás získat a přivézt ho sem? Kdo se hlásí?“<BR/>Jeho slova dozní.Atmosféra by se dala krájet. Všichni po sobě pokoutně  pokukuji.Každý dobrovolník se tváří odhodlaně,když si de převzít souřadnice mise….",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Enter the dark cave - it might provide shelter",
-                            "nextScene": "cave",
-                            "lifeCost": 0
+                            "text": "Převzít souřadnice a vyrazit hned",
+                            "nextScene": "s2",
+                            "lifeCost": 0,
                         },
                         {
-                            "text": "Explore the glowing forest - the light might be safe",
-                            "nextScene": "forest",
-                            "lifeCost": 0
-                        },
-                        {
-                            "text": "Investigate the ancient ruins - there might be technology",
-                            "nextScene": "ruins",
-                            "lifeCost": 0
+                            "text": "Zeptat se na detaily mise",
+                            "nextScene": "s3",
+                            "lifeCost": 0,
                         }
                     ]
                 },
-                "cave": {
-                    "text": "The cave is damp and cold. Strange echoes bounce off the walls. As you venture deeper, you notice claw marks on the walls and a faint growling sound. Suddenly, you see two tunnels branching off.",
+                "s2": {
+                    "text": "Souřadnice se nahrávají do navigace. Červené blikající body signalizují nestabilní data, která senzory hlásí jako „možná anomálie“.<BR/>Cítíš lehké brnění v rukou, když se dotýkáš panelu.",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Follow the left tunnel where you hear water dripping",
-                            "nextScene": "underground_lake",
-                            "lifeCost": 0
+                            "text": "Ignorovat varování a startovat",
+                            "nextScene": "s4",
+                            "lifeCost": 0,
                         },
                         {
-                            "text": "Take the right tunnel toward the growling sound",
-                            "nextScene": "creature_encounter",
+                            "text": "Pokusit se data ručně doladit",
                             "lifeCost": 1,
-                            "damageMessage": "A massive alien creature lunges at you! You barely dodge, but it scratches your arm deeply. You've lost a life!"
-                        },
-                        {
-                            "text": "Return to the surface",
-                            "nextScene": "start",
-                            "lifeCost": 0
+                            "damageMessage": "Ruční doladění dat způsobilo krátké přepětí v navigačním systému.<BR/>Kontrolky blikají červeně, alarm vydává ostrý tón. Loď škubne a kovový zvuk se rozlehá kabinou.<BR/>Ztrácíš 1 život",
+                            "nextScene": "s5",
                         }
                     ]
                 },
-                "forest": {
-                    "text": "The glowing plants illuminate your path with an eerie blue light. The air is thick with spores that make you dizzy. You stumble upon a clearing where you see a crashed alien vessel, partially overgrown with vegetation.",
+                "s3": {
+                    "text": "Dalík ti připomíná: „Senzory mohou lhát! Oblast je nestabilní! Každý tvůj pohyb bude rozhodující!“<BR/>Trochu tě to znervóznilo a tvůj puls se zrychluje. Kdyby selhala navigace, těžko bys přežil návrat zpátky. Polkneš.",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Investigate the alien vessel carefully",
-                            "nextScene": "alien_ship",
-                            "lifeCost": 0
-                        },
+                            "text": "Vyrazit okamžitě",
+                            "nextScene": "s4",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s4": {
+                    "text": "Start je prudký. Přetížení tě přitiskne k sedadlu, tlak stoupá a vibrace motorů se šíří celou kabinou.<BR/>Kontrolky blikají rytmicky a vzduch voní ozónem.<BR/>Cítíš, jak loď pod tebou „žije“.",
+                    "isSafePoint": false,
+                    "choices": [
                         {
-                            "text": "Touch the glowing plants to study them",
-                            "nextScene": "plant_poison",
+                            "text": "Připravit se na první nebezpečí",
+                            "nextScene": "s6",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s5": {
+                    "text": "",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat do pásu asteroidů",
+                            "nextScene": "s4",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s6": {
+                    "text": "Před tebou se rozprostírá pás asteroidů, hustý, chaotický a nepředvídatelný.<BR/>Světla loďního reflektoru odráží kousky hornin, které se blíží z různých směrů.<BR/>Každý kus by mohl prorazit trup.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Letět pomalu a přesně",
+                            "nextScene": "s7",
                             "lifeCost": 1,
-                            "damageMessage": "The plant releases toxic spores directly into your face! You collapse, coughing violently. You've lost a life!"
+                            "damageMessage": "Pomalý průlet tě vystavuje mikrosrážkám, které senzory nedetekují.<BR/>Malý úder do boku lodě,ozve se kovový zvuk, a ty utrpíš drobný šok v kabině.<BR/>Ztrácíš 1 život"
                         },
                         {
-                            "text": "Continue deeper into the forest",
-                            "nextScene": "forest_deep",
-                            "lifeCost": 0
+                            "text": "Prudký průlet s manévry",
+                            "nextScene": "s8",
+                            "lifeCost": 0,
                         }
                     ]
                 },
-                "ruins": {
-                    "text": "The ruins are massive, built from a black stone that seems to absorb light. Strange symbols cover the walls, and you feel like you're being watched. In the center, there's a pedestal with a glowing crystal.",
+                "s7": {
+                    "text": "",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Take the crystal - it might be valuable",
-                            "nextScene": "crystal_trap",
+                            "text": "Vyjet z pásu asteroidů",
+                            "nextScene": "s9",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s8": {
+                    "text": "Rychlé manévry vyjdou. Nejhustší shluk asteroidů se úspěšně vyhne.<BR/>Kabina se lehce nakloní, tlak na tělo se mění, ale loď je neporušená.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat",
+                            "nextScene": "s9",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s9": {
+                    "text": "Asteroidy mizí a před lodí se vlní iontová mlhovina, modré a zelené záření tančí přes trup lodě.<BR/>Senzory přestávají pracovat jeden po druhém a kontrolky cvakají.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Vletět přímo skrz",
+                            "nextScene": "s10",
                             "lifeCost": 1,
-                            "damageMessage": "As you grab the crystal, the pedestal activates a defense mechanism! Energy bolts shoot out, throwing you backward. You've lost a life!"
+                            "damageMessage": "Mlhovina ruší senzory! Loď se otřese a elektronika cvaká.<BR/>Malý výboj projede kabinou.<BR/>Ztrácíš 1 život"
                         },
                         {
-                            "text": "Study the symbols on the walls",
-                            "nextScene": "ancient_knowledge",
-                            "lifeCost": 0
-                        },
-                        {
-                            "text": "Leave the ruins immediately",
-                            "nextScene": "start",
-                            "lifeCost": 0
+                            "text": "Obeplout po okraji",
+                            "nextScene": "s11",
+                            "lifeCost": 0,
                         }
                     ]
                 },
-                "underground_lake": {
-                    "text": "You discover a vast underground lake with bioluminescent creatures swimming in it. The water looks clean, and you're desperately thirsty. On the far shore, you see what might be an exit tunnel.",
+                "s10": {
+                    "text": "",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Drink the water - you need hydration",
-                            "nextScene": "water_safe",
-                            "lifeCost": 0
-                        },
+                            "text": "Pokračovat za mlhovinou",
+                            "nextScene": "s12",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s11": {
+                    "text": "Okraj mlhoviny je klidný. Průlet je pomalejší, ale stabilní.<BR/>\"Vzduch je čistý\", tvůj klid ruší jen slabé hučení motorů.",
+                    "isSafePoint": false,
+                    "choices": [
                         {
-                            "text": "Swim across to the exit tunnel",
-                            "nextScene": "escape_route",
-                            "lifeCost": 0
-                        },
+                            "text": "Pokračovat",
+                            "nextScene": "s12",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s12": {
+                    "text": "Mlhovinu necháš za sebou a vynoříš se před strážní stanicí,která hlídá tento sektor! Její radar bliká červeně a světla se rozsvěcují.<BR/>Uvědomuješ si, že každý její výstřel by mohl poškodit tvé štíty.",
+                    "isSafePoint": false,
+                    "choices": [
                         {
-                            "text": "Try to catch one of the glowing creatures",
-                            "nextScene": "creature_attack",
+                            "text": "Vyslat identifikační signál",
+                            "nextScene": "s13",
                             "lifeCost": 1,
-                            "damageMessage": "The creature releases an electric shock! You're stunned and barely make it back to shore. You've lost a life!"
+                            "damageMessage": "Signál je vyhodnocen jako neznámý! Strážná stanice vypálí. Laserový puls zasáhne tvou loď a Štít zaůpí!<BR/>Kabina se otřese, kontrolky blikají.<BR/>Ztrácíš 1 život",
+                        },
+                        {
+                            "text": "Proletět ve stínu planetoidu",
+                            "nextScene": "s14",
+                            "lifeCost": 0,
                         }
                     ]
                 },
-                "creature_encounter": {
-                    "text": "You manage to escape back to the main cave, but you're injured and shaken. You need to decide your next move carefully.",
+                "s13": {
+                    "text": "",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Bandage your wound and rest",
-                            "nextScene": "cave",
+                            "text": "Pokračovat kolem stanice",
+                            "nextScene": "s15",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s14": {
+                    "text": "Průlet stínem planetoidu vyšel. Loď se lehce houpe.<BR/>Na okamžik zahlédneš blikající radar nepřítele, ale i přes to bezpečně mineš jeho detekční zóny.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat",
+                            "nextScene": "s15",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s15": {
+                    "text": "Strážnou věž necháváš bezpečné za sebou. Zrovna si říkáš,že cesta je příliš klidná,když najednou tvůj radar zachytí nepřátelskou loď, manévruje chaoticky a prudce se přibližuje a chce zaútočit.<BR/>Světla kabiny blikají, adrenalín stoupá.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Udržet kurz",
+                            "nextScene": "s16",
+                            "lifeCost": 0,
+                        },
+                        {
+                            "text": "Prudce změnit kurz a proletět kolem",
+                            "nextScene": "s17",
+                            "lifeCost": 1,
+                            "damageMessage": "Rychlá změna kurzu tě přiblížila k výbojům mlhoviny! Loď sebou škubne!<BR/>Elektronika cvaká a kontrolky blikají.<BR/>Ztrácíš 1 život"
+                        }
+                    ]
+                },
+                "s16": {
+                    "text": "Díky tvému ledovému klidu to vyšlo! Loď je stabilní a nepřítel tě minul jen o centimetry.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat",
+                            "nextScene": "s18",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s17": {
+                    "text": "",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat",
+                            "nextScene": "s18",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s18": {
+                    "text": "Planeta Anděl je přímo před tebou! Její Měsíc se leskne studeným světlem a hvězdy kolem tvoří barevný prach ,který odráží její bledou barvu a planetka tak vypadá větší.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Připravit se na gravitační pole",
+                            "nextScene": "s19",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s19": {
+                    "text": "Vstupuješ do gravitačního pole měsíce! Loď se mírně naklání, kabina je plná zvláštního napětí. Rozhodneš se přistát.",
+                    "isSafePoint": false,
+                    "safePointName": "",
+                    "choices": [
+                        {
+                            "text": "Spolehnout se na automatiku",
+                            "nextScene": "s20",
+                            "lifeCost": 1,
+                            "damageMessage": "Automatika náhle přepne do nouzového režimu! Krátký gravitační ráz projede lodí, výstražná světla zablikají.<BR/>Ztrácíš 1 život"
+                        },
+                        {
+                            "text": "Převzít řízení ručně",
+                            "nextScene": "s21",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s20": {
+                    "text": "Stabilizace obnovena",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat",
+                            "nextScene": "s22",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s21": {
+                    "text": "Ruční řízení je náročné! Přesto zvládáš udržet  kurz a loď reaguje přesně na každý pohyb.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat",
+                            "nextScene": "s22",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s22": {
+                    "text": "Už rozeznáš geologické rozložení planetky ! Povrch měsíce je členitý, s krátery a záhadnými stíny.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Přistát v rovné oblasti",
+                            "nextScene": "s23",
+                            "lifeCost": 0,
+                        },
+                        {
+                            "text": "Přistát blíž anomáliím",
+                            "nextScene": "s24",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s23": {
+                    "text": "Rovný terén je pevný, loď se jen lehce otřese při dosednutí, ale nic vážného!",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat k přistání",
+                            "nextScene": "s25",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s24": {
+                    "text": "Anomálie ruší přístroje, ale přistání nakonec vyšlo! Loď se při přistání mírně kývá, ale nakonec dosedne bezpečně na povrchu.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat",
+                            "nextScene": "s25",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s25": {
+                    "text": "Loď stojí na povrchu měsíce! Automatické opravné systémy můžou konečně zase bezpečně pracovat a tak se spouštějí a opravují všechna poškození tvé lodi.<BR/>Motory i štíty jsou opět plně funkční! Tvé plavidlo je plně opraveno.<BR/>Před tebou stojí další část pátrání po modrém krystalu.<BR/>Cítíš vzrušení a napětí - tohle byl jen začátek tvé mise!",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Vezmeš to nejnutnější a vyrážíš na cestu",
+                            "nextScene": "s26",
+                            "lifeCost": -3,
+                        }
+                    ]
+                },
+                "s26": {
+                    "text": "Oblečeš se do průzkumnického skafandru, který ti dává 3 ŽIVOTY a vystupuješ ze své lodi.Prach se ti víří kolem nohou, jak se přizpůsobuje gravitačnímu poli měsíce.<BR/>Slabé světlo planety Anděl se odráží od ostrých kráterů a tvoří stíny, které se zdají být pohyblivé.<BR/>Navigace na tvém zápěstí ukazuje přesné souřadnice modrého krystalu. Vzduch je suchý, ticho je proříznuté jen tvým krokem a jemným pískáním ventilace hvězdoletu který necháváš za sebou.",
+                    "isSafePoint": true,
+                    "safePointName": "Přistání na měsíci",
+                    "choices": [
+                        {
+                            "text": "Jít rovně ke kráteru",
+                            "nextScene": "s27",
+                            "lifeCost": 0,
+                        },
+                        {
+                            "text": "Prozkoumat okolní skalní výběžky",
+                            "nextScene": "s28",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s27": {
+                    "text": "Kráter je hluboký a tmavý. Na jeho okraji vidíš anomálii - slabě světélkující částice, které se pohybují samostatně, jako by měly vlastní vědomí.<BR/>Každý pohyb tě nutí zpomalit a zvažovat riziko.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Přiblížit se k anomálii",
+                            "nextScene": "s29",
+                            "lifeCost": 1,
+                            "damageMessage": "Přiblížení k anomálii způsobuje krátký záchvěv energie, který projde tvým skafandrem.<BR/>Podlomi se ti noha a ty upadneš. Narazil sis ruku.<BR/>Tvůj puls stoupá a tělo se chvěje, když se snažíš udržet rovnováhu a nespadnout do kráteru.<BR/>Ztrácíš 1 život",
+                        },
+                        {
+                            "text": "Obcházet kráter kolem",
+                            "nextScene": "s30",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s28": {
+                    "text": "Skalní výběžky poskytují lepší výhled na kráter i okolní terén.<BR/>Vidíš drobné pohyby - možná stvoření nebo neznámé gravitační vzory v písku.<BR/>Každý krok pečlivě vážíš, protože pád by mohl být fatální.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat po výběžcích",
+                            "nextScene": "s30",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s29": {
+                    "text": "",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Vrátit se a obejít kráter",
+                            "nextScene": "s30",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s30": {
+                    "text": "Obcházením kráteru nacházíš písečnou plošinu.<BR/>Vypadá pevně, ale každým krokem se mírně propadáš, což ti dává pocit nejistoty.<BR/>Zvuk písku se mění pod tvou váhou a reflexní senzory tvého obleku hlásí nestabilní podloží.",
+                    "isSafePoint": false,
+                    "safePointName": "",
+                    "choices": [
+                        {
+                            "text": "Přejít rychle přes písek",
+                            "nextScene": "s31",
+                            "lifeCost": 1,
+                            "damageMessage": "Pohyb na písku tě nutí k prudším manévrům a to že brzy dožene k vyčerpání.<BR/>Vypadá to s tebou špatně,ale nakonec se dokážeš zachytit prsty o okraj velkého kamene. Díky tomu se z tekutého písku dostaneš. Lezíš pak hodnou chvíli na jeho okraji úplně vyčerpán.<BR/>Ztrácíš 1 život"
+                        },
+                        {
+                            "text": "Hledat bezpečnější cestu kolem",
+                            "nextScene": "s32",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s31": {
+                    "text": "",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat dál",
+                            "nextScene": "s33",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s32": {
+                    "text": "Bezpečnější cesta kolem písku je delší, ale pevná.<BR/>Máš možnost pozorovat terén a připravit se na další překážky.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat",
+                            "nextScene": "s33",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "s33": {
+                    "text": "Najednou zahlédneš místní stvoření - malé, průhledné, rychlé.<BR/>Pohybuje se jako stín mezi kameny a sleduje každý tvůj krok.<BR/>Jeho oči slabě září a vypadá zvědavě, ale potenciálně agresivně.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokusit se obejít stvoření",
+                            "nextScene": "s34",
                             "lifeCost": 0
                         },
                         {
-                            "text": "Push forward despite the injury",
-                            "nextScene": "underground_lake",
+                            "text": "Překvapit a zastrašit stvoření",
+                            "nextScene": "s35",
+                            "lifeCost": 1,
+                            "damageMessage": "Zastrašuješ stvoření rychlým pohybem ruky - ale jeho reflex je bleskový.<BR/>Malý zásah tě odrazí zpět a tva ruka se lehce zraní o ostrý kámen.<BR/>Ztrácíš 1 život"
+                        }
+                    ]
+                },
+                "s34": {
+                    "text": "Obcházením stvoření se vyhneš kontaktu, ale cesta je kluzká a nerovná.<BR/>Každý krok vyžaduje pozornost, protože malý klouzavý kámen by tě mohl shodit.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat",
+                            "nextScene": "s36",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "alien_ship": {
-                    "text": "Inside the alien vessel, you find a working communication device and a map showing a rescue beacon location. You also discover alien technology that could help you survive.",
+                "s35": {
+                    "text": "",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Activate the rescue beacon",
-                            "nextScene": "victory",
+                            "text": "Pokračovat",
+                            "nextScene": "s36",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s36": {
+                    "text": "Cesta vede k nebezpečnému sesuvu horniny.Kameny a prach se mohou uvolnit kdykoliv.<BR/>Náhled ucítíš lehké chvění. Jemné vibrace pod nohama tě nutí k rychlému rozhodnutí.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Přejít přes sesuv rychle",
+                            "nextScene": "s37",
                             "lifeCost": 0
                         },
                         {
-                            "text": "Explore more of the ship first",
-                            "nextScene": "ship_treasure",
+                            "text": "Obcházet sesuv",
+                            "nextScene": "s38",
+                            "lifeCost": 1,
+                            "damageMessage": "Obcházení sesuvu je delší a klidnější.<BR/>Snažíš se aby každý tvůj krok byl pevný a kontrolovaný.<BR/>Možná právě proto se nedopatřením zraníš, když zakopnes na rovince.<BR/>Ztrácíš 1 život"
+                        }
+                    ]
+                },
+                "s37": {
+                    "text": "Snažíš se rychle přejít přes sesuv.<BR/>Žel ,tvůj rychlý průchod spustí pády drobného kamení, jeden dopadne opravdu hodně blízko tebe. Nic horšího se ale nestane. Máš velké štěstí.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat",
+                            "nextScene": "s39",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "plant_poison": {
-                    "text": "When you recover, you feel weaker but manage to stumble away from the dangerous flora. You need to find safety.",
+                "s38": {
+                    "text": "",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Find shelter to recover",
-                            "nextScene": "forest",
+                            "text": "Pokračovat",
+                            "nextScene": "s39",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s39": {
+                    "text": "Cesta se zužuje. Před tebou se objeví nepřátelský průzkumník, vysoký robotický strážce, který prohledává oblast.<BR/>Jeho senzory blikají, hlavy se otáčejí a laserové senzory jsou připraveny zasáhnout.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Snažit se nepozorovaně projít",
+                            "nextScene": "s40",
                             "lifeCost": 0
                         },
                         {
-                            "text": "Keep moving despite the poison",
-                            "nextScene": "forest_deep",
+                            "text": "Připravit improvizovaný klamný signál",
+                            "nextScene": "s41",
+                            "lifeCost": 1,
+                            "damageMessage": "Klamný signál nezafungoval a průzkumný robot odhalil tvou pozici. Bez varování na tebe zaútočí. Než ho zvládneš zneškodnit,zrání tě na hrudi.<BR/>Ztrácíš 1 život"
+                        }
+                    ]
+                },
+                "s40": {
+                    "text": "Snažíš se schovávat za každým větším kamenem. Jako zázrakem tě jeho senzory minuly o několik centimetrů.<BR/>Cítíš úlevu a pokračuješ dál.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat",
+                            "nextScene": "s42",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "forest_deep": {
-                    "text": "Deeper in the forest, you find a natural spring and edible-looking fruits. The area seems peaceful, almost too peaceful. You could rest here or continue exploring.",
+                "s41": {
+                    "text": "",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Rest and eat the fruits",
-                            "nextScene": "forest_rest",
+                            "text": "Pokračovat",
+                            "nextScene": "s42",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s42": {
+                    "text": "Konečně se dostáváš na místo souřadnic modrého krystalu.<BR/>Povrch je nerovný a tvůj oblek detekuje několik drobných pastí.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Projít přes první past",
+                            "nextScene": "s43",
+                            "lifeCost": 1,
+                            "damageMessage": "První past se aktivuje, zem se pohybuje a zachytí tvou nohu.<BR/>Rychle se vysekáváš, ale náhlý pohyb tě zraní.<BR/>Ztrácíš 1 život"
+                        },
+                        {
+                            "text": "Prozkoumat cestu a najít bezpečný průchod",
+                            "nextScene": "s44",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s43": {
+                    "text": "",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat k modrému krystalu",
+                            "nextScene": "s45",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s44": {
+                    "text": "Najdeš bezpečný průchod.<BR/>Zkontrolovaná cesta ti umožní bezpečně pokračovat.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračovat",
+                            "nextScene": "s45",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s45": {
+                    "text": "Stojíš před modrým krystalem.<BR/>Září tajemným světlem, které se odráží od stěn a vytváří iluzi,že se to tu celé náchází pod vodou.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Jemně přistoupit a uchopit krystal",
+                            "nextScene": "s46",
                             "lifeCost": 0
                         },
                         {
-                            "text": "Continue exploring",
-                            "nextScene": "alien_ship",
+                            "text": "Zkontrolovat okolí, zda nejsou další pasti",
+                            "nextScene": "s47",
+                            "lifeCost": 1,
+                            "damageMessage": "Kontrola okolí odhalí drobné nebezpečí, které bezpečně obejdeš. Ale nedopatřením se ti zvrtne noha na kameni a ty upadneš<BR/>Krystal je nyní dostupný.<BR/>Ztrácíš 1 život"
+                        }
+                    ]
+                },
+                "s46": {
+                    "text": "Pohyb ke krystalu spustí malý sesuv kamenů, ale rychle se stabilizuje a nic se ti nestane.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Uchopit krystal",
+                            "nextScene": "s48",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "crystal_trap": {
-                    "text": "The crystal shatters, but you notice a hidden passage has opened. Despite your injuries, you can continue.",
+                "s47": {
+                    "text": "",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Enter the hidden passage",
-                            "nextScene": "secret_chamber",
+                            "text": "Uchopit krystal",
+                            "nextScene": "s48",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s48": {
+                    "text": "Krystal je v tvých rukou! Chladný, zářící a vyzařující energii.<BR/>Cítíš triumf, ale stále musíš bezpečně dorazit zpět k lodi.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Připravit se na návrat",
+                            "nextScene": "s49",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s49": {
+                    "text": "Cesta zpět k lodi je stále komplikovaná. Pohyblivý písek a sesuvy hrozí nečekaně.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Jít opatrně přes známé překážky",
+                            "nextScene": "s50",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s50": {
+                    "text": "Dorazil jsi zpět k lodi kde Krystal bezpečně uložíš do přepravních kontejnerů.<BR/>Mise na měsíčním povrchu byla úspěšná, i když jsi utrpěl pár šrámů.Proto tvé další kroky míří na ošetřovnu,kde se vyléčíš na plný počet životů. Pak už není na co čekat, tvá loď je připravena na návrat do vesmíru.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Nastartuješ motory a vydáváš se zpět na svou základnu",
+                            "nextScene": "s51",
+                            "lifeCost": 0,
+                            "lifeReset": true
+                        }
+                    ]
+                },
+                "s51": {
+                    "text": "Tvá loď se klidně odlepila od země a ladně se vznesla nad planetku. Lékařský modul dokončil léčbu a cítíš, jak bolest pomalu mizí.<BR/>Jsi plně vyléčen na 3 ŽIVOTY a připraven odvézt modrý Krystal na svou domovskou stanici.<BR/>Najednou se ozve pronikavý alarm, který roztrhne ticho jako nůž.",
+                    "isSafePoint": true,
+                    "safePointName": "Start z měsíce",
+                    "choices": [
+                        {
+                            "text": "Vyrazíš okamžitě k holografické mapě tvé lodi",
+                            "nextScene": "s52",
+                            "lifeCost": 0,
+                            
+                        },
+                        {
+                            "text": "Zamíříš do nákladového prostoru",
+                            "nextScene": "s53",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s52": {
+                    "text": "Na můstku blikají červená varování. Holografická mapa lodi zvýrazňuje pohybující se bod.<BR/>Palubní počítač hlásí: „Neznámá životní forma na palubě.\"",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Uzavřeš jednotlivé sekce lodi",
+                            "nextScene": "s54",
                             "lifeCost": 0
                         },
                         {
-                            "text": "Flee the ruins",
-                            "nextScene": "start",
+                            "text": "Vyšleš bezpečnostního drona",
+                            "nextScene": "s55",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "ancient_knowledge": {
-                    "text": "The symbols tell a story of an ancient civilization that once thrived here. You learn about safe paths through the planet and the location of a working spaceport. This knowledge could save your life.",
+                "s53": {
+                    "text": "Nákladový prostor je potemnělý. Modrý krystal klidně září ve své nádobě.<BR/>Pak uslyšíš tlumené kovové klepnutí mezi bednami.",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Follow the map to the spaceport",
-                            "nextScene": "spaceport",
+                            "text": "Postoupíš dál a prohledáš prostor",
+                            "nextScene": "s56",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s54": {
+                    "text": "Dveře se zavírají přesně podle bezpečnostního protokolu. Systém hlásí úspěch… a vzápětí chybu.<BR/>Něco se pohybuje mimo uzavřené zóny.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuješ",
+                            "nextScene": "s56",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s55": {
+                    "text": "Bezpečnostní dron vyrazí chodbou. Na monitoru vidíš jeho kameru…<BR/>pak jen šmouhu a ztrátu signálu.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuješ",
+                            "nextScene": "s56",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s56": {
+                    "text": "Z ventilační šachty nad tebou se ozve kovové škrábání které drásá nervy<BR/>Vzduch je cítit cizími feromony a ozónem.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Připravíš zbraň",
+                            "nextScene": "s57",
                             "lifeCost": 0
                         },
                         {
-                            "text": "Explore more of the ruins",
-                            "nextScene": "secret_chamber",
+                            "text": "Raději ustoupíš",
+                            "nextScene": "s58",
+                            "lifeCost": 1,
+                            "damageMessage": "Ustupuješ, ale noha ti podjede po hladké podlaze.<BR/>Tvrdě dopadneš a bolest vystřelí do zad.<BR/>Ztrácíš 1 život"
+                        }
+                    ]
+                },
+                "s57": {
+                    "text": "Zbraň máš v ruce připravenou vypálit. Stín se ale pohybuje rychleji, než čekáš a tak ho nemůžeš pořádně zaměřit.<BR/>Je slyšet jak netvor vydává tiché syčení.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Vystřelíš",
+                            "nextScene": "s59",
+                            "lifeCost": 1,
+                            "damageMessage": "Zásah tvora kupodivu zraní. Ozve se nelidský skřek.<BR/>Vzápětí tě cosi zasáhne a odhodí ke stěně.<BR/>Ztrácíš 1 život"
+                        },
+                        {
+                            "text": "Couvneš a hledáš kryt",
+                            "nextScene": "s60",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "water_safe": {
-                    "text": "The water is refreshing and safe! You feel revitalized. The bioluminescent creatures seem friendly, almost guiding you toward the exit tunnel.",
+                "s58": {
+                    "text": "",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Follow the creatures to the exit",
-                            "nextScene": "escape_route",
+                            "text": "Pokračuješ",
+                            "nextScene": "s60",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "escape_route": {
-                    "text": "The tunnel leads you to the surface near the ancient ruins. You now have a better understanding of the planet's layout and can see a structure in the distance that might be a spaceport.",
+                "s59": {
+                    "text": "",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Head toward the spaceport",
-                            "nextScene": "spaceport",
+                            "text": "Pokračuješ",
+                            "nextScene": "s61",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s60": {
+                    "text": "Netvor k tobě má náhle volbou cestu a chce na tebe zaútočit. Máchne prackou plnou ostrých drápů a dveře se zavřou těsně před tvorem.<BR/>Na kovu zůstávají hluboké rýhy od drápů.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuješ",
+                            "nextScene": "s61",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s61": {
+                    "text": "Světla náhle pohasnou. Loď přechází do nouzového režimu.<BR/>Červené osvětlení mění chodby v nekonečný labyrint stínů.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokusíš se obnovit energii",
+                            "nextScene": "s62",
                             "lifeCost": 0
                         },
                         {
-                            "text": "Investigate the ruins first",
-                            "nextScene": "ruins",
+                            "text": "Schováš se a vyčkáváš",
+                            "nextScene": "s63",
+                            "lifeCost": 1,
+                            "damageMessage": "Skrývání nepomůže.<BR/>Z temnoty se vynoří silueta tvora, ten na nic nečeká a vrhne se na tebe. Zrání tě a pak zase zmizí.<BR/>Ztrácíš 1 život"
+                        }
+                    ]
+                },
+                "s62": {
+                    "text": "Najdeš poškozený panel a rychle ho opravíš.Energie se postupně vrací. Konzole znovu ožívají.<BR/>Někde hluboko v lodi se ozve řev, který ti projede páteří a až ti přejede mráz po zádech.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuješ",
+                            "nextScene": "s64",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "creature_attack": {
-                    "text": "Your muscles ache from the shock, but you're alive. You need to be more careful.",
+                "s63": {
+                    "text": "",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Rest and recover",
-                            "nextScene": "underground_lake",
+                            "text": "Pokračuješ",
+                            "nextScene": "s64",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "ship_treasure": {
-                    "text": "You find advanced medical supplies and a working energy weapon. These items significantly improve your chances of survival. You also locate the rescue beacon controls.",
+                "s64": {
+                    "text": "Senzory konečně dávají jasný údaj: tvor je u motorové sekce.",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Activate the rescue beacon now",
-                            "nextScene": "victory",
+                            "text": "Vyrazíš mu naproti",
+                            "nextScene": "s65",
+                            "lifeCost": 1,
+                            "damageMessage": "V úzké chodbě která míří do motorové sekce se srazíte.<BR/>Tvor tě tvrdě odhodí na stěnu, dech se ti na chvíli zastaví.<BR/>Ztrácíš 1 život"
+                        },
+                        {
+                            "text": "Vypneš motory",
+                            "nextScene": "s66",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "forest_rest": {
-                    "text": "The fruits are delicious and restore your energy. As you rest, you notice the forest has a natural rhythm - it's safer during certain times. You feel ready to continue your journey.",
+                "s65": {
+                    "text": "",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Continue exploring the forest",
-                            "nextScene": "alien_ship",
+                            "text": "Pokračuješ",
+                            "nextScene": "s67",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s66": {
+                    "text": "Motory utichnou. Vibrace lodi zmizí.<BR/>Tvor zaváhá, jako by ztratil orientaci.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuješ",
+                            "nextScene": "s67",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s67": {
+                    "text": "Stojíš proti němu.<BR/>Je zraněný, ale stále nebezpečný. Máš jen jednu šanci.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Otevřít přechodovou komoru",
+                            "nextScene": "s68",
                             "lifeCost": 0
                         },
                         {
-                            "text": "Leave the forest",
-                            "nextScene": "start",
+                            "text": "Použít přetlak v sekci",
+                            "nextScene": "s69",
+                            "lifeCost": 1,
+                            "damageMessage": "Přetlak tvora zničí, ale systémy lodi to odnesou. Jsi tím otřesen.<BR/>Ztrácíš 1 život"
+                        }
+                    ]
+                },
+                "s68": {
+                    "text": "Vzduch je vysát ven.<BR/>Tvor je stržen do temnoty vesmíru i když nutno říci ,že se držel pevně,ale i tak mizí mezi hvězdami.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuješ",
+                            "nextScene": "s70",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "secret_chamber": {
-                    "text": "The hidden chamber contains ancient alien technology, including a working teleporter. You could use it to reach the spaceport instantly, or explore what else is here.",
+                "s69": {
+                    "text": "",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Use the teleporter to reach the spaceport",
-                            "nextScene": "spaceport",
+                            "text": "Pokračuješ",
+                            "nextScene": "s70",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s70": {
+                    "text": "Na palubě zavládne konečně ticho.<BR/>Senzory momentálně nic nezaznamenávají, jen slabé hučení systémů.",
+                    "isSafePoint": false,
+                    "safePointName": "Po boji s tvorem",
+                    "choices": [
+                        {
+                            "text": "Pokračuješ",
+                            "nextScene": "s71",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s71": {
+                    "text": "Hlubší kontroly ukazují mírná poškození.<BR/>Modrý krystal zůstává v bezpečí.<BR/>Tvá loď je poškozená, ale letuschopná.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Ještě podrobnější revize plavidla",
+                            "nextScene": "s72",
+                            "lifeCost": 1,
+                            "damageMessage": "Revize paluby ukazuje drobné praskliny, ale životně důležité systémy jsou stabilní. Bohužel se ale stane že uklouzneš a praštíš se do hlavy.<BR/>Ztrácíš 1 život"
+                        },
+                        {
+                            "text": "Připravíš se na návrat",
+                            "nextScene": "s73",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s72": {
+                    "text": "",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Spustíš motory a zkontroluješ kurz",
+                            "nextScene": "s73",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s73": {
+                    "text": "Lodní senzory hlásí klid.<BR/>Cítíš, jak se adrenalin pomalu vytrácí a ty se cítíš extrémně vyčerpaný.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Zaznamenáš stav lodi a krystalu",
+                            "nextScene": "s74",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s74": {
+                    "text": "Všechny systémy hlásí „OK\".<BR/>Krystal je bezpečně uložen, tvá loď se stabilizuje na kurz zpět k domovu.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Připravíš se k výstupu do kabiny",
+                            "nextScene": "s75",
+                            "lifeCost": 0,
+                            "lifeReset": true
+                        }
+                    ]
+                },
+                "s75": {
+                    "text": "Nebezpečí je pryč.<BR/>Tvá loď je jen lehce poškozená a letuschopná. Má stále 3 ŽIVOTY.<BR/>Modrý krystal zůstává v bezpečí a ty se můžeš konečně vydat na cestu zpět domů.",
+                    "isSafePoint": true,
+                    "safePointName": "Cesta domů začíná",
+                    "choices": [
+                        {
+                            "text": "Vydáváš se na cestu domů",
+                            "nextScene": "s76",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s76": {
+                    "text": "Hyperprostor se zlomí v oslepujícím záblesku světla a tvá loď je prudce vyvržena zpět do vesmírného prostoru.<BR/>Kovové konstrukce zaskřípou, stabilizátory se vyrovnávají a hvězdy se znovu ustálí do známých bodů.<BR/>Senzory náhle zachytí neznámé kontakty. Slabé, ale zřetelné.<BR/>Někdo - nebo něco - o tobě ví.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Zamířit k blízkému pásu asteroidů",
+                            "nextScene": "s77",
                             "lifeCost": 0
                         },
                         {
-                            "text": "Study the technology further",
-                            "nextScene": "tech_discovery",
+                            "text": "Pokračovat přímým kurzem k základně",
+                            "nextScene": "s81",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "spaceport": {
-                    "text": "You reach the ancient spaceport! Most of it is in ruins, but you find a functional escape shuttle. It has enough fuel for one launch. You've made it!",
+                "s77": {
+                    "text": "Asteroidový pás se před tebou rozevře jako kamenný hřbitov.<BR/>Obrovské balvany pomalu rotují v tichu vesmíru, jejich povrchy jsou zjizvené dávnými kolizemi.<BR/>Senzory šílí. Signály se lámou, mizí a znovu objevují.<BR/>Tady by ses mohl skrýt… ale také zmizet navždy.",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Launch the shuttle and escape",
-                            "nextScene": "victory",
+                            "text": "Proletět vysokou rychlostí",
+                            "nextScene": "s78",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Skrýt se mezi troskami",
+                            "nextScene": "s79",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "tech_discovery": {
-                    "text": "You discover blueprints for advanced technology and a personal shield generator that still works. With this protection, you feel confident exploring more of the planet.",
+                "s78": {
+                    "text": "Zvýšíš výkon motorů. Loď se rozechvěje, gravitace tě zatlačí do sedačky.<BR/>Asteroidy se míhají kolem jako smrtící střely - jeden chybný výpočet a je konec.<BR/>Výstražné kontrolky křičí, ale ty proletíš skrz.<BR/>Zatím žiješ.",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Head to the spaceport with your new gear",
-                            "nextScene": "spaceport",
+                            "text": "Pokračuješ dál",
+                            "nextScene": "s80",
                             "lifeCost": 0
                         }
                     ]
                 },
-                "victory": {
-                    "text": "SUCCESS! You've activated the rescue beacon and a ship is on its way. Against all odds, you survived the alien planet. As you wait for rescue, you reflect on your harrowing journey through this hostile world. You made it out alive!",
+                "s79": {
+                    "text": "Postupně vypínáš aktivní systémy.<BR/>Motory utichnou a loď se stane jen dalším kusem kovu mezi troskami.<BR/>Ticho je téměř hmatatelné.<BR/>Pak se z nákladového prostoru ozve hluboké, rezonující hučení - jako by něco dýchalo.",
+                    "isSafePoint": false,
                     "choices": [
                         {
-                            "text": "Play Again",
+                            "text": "Zkontrolovat Modrý krystal",
+                            "nextScene": "s82",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Ignorovat to",
+                            "nextScene": "s83",
+                            "lifeCost": 1,
+                            "damageMessage": "Ignoruješ varování.<BR/>Krystal náhle vyšlehne oslepující záblesk energie. Loď se otřese a systémy na okamžik zhasnou.<BR/>Bolest ti projede tělem.<BR/>Ztrácíš 1 život"
+                        }
+                    ]
+                },
+                "s80": {
+                    "text": "Asteroidový pás zůstává za tebou.<BR/>Senzory se znovu rozsvítí a okamžitě vykreslí siluetu AUTOMATICKÉ obranné stanice. Staré technologie, ale stále smrtící.<BR/>Antény se po tobě otáčejí jako oči dravce.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokusit se o komunikaci",
+                            "nextScene": "s84",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Proletět bez povolení",
+                            "nextScene": "s85",
+                            "lifeCost": 1,
+                            "damageMessage": "Stanice nečeká na odpověď.<BR/>Její zbraně se rozzáří a paprsky se zakousnou do tvých štítů.<BR/>Loď je zasažena a vržena zpět k asteroidům.<BR/>Ztrácíš 1 život"
+                        }
+                    ]
+                },
+
+                "s81": {
+                    "text": "Přímý kurz je nejrychlejší… a nejhloupější.<BR/>Z temnoty se vynoří štíhlá silueta nepřátelské lodi. Záměrný paprsek se ti zakousne do trupu.<BR/>Nepřítel tě má přesně tam, kde tě chce.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Připravit zbraně",
+                            "nextScene": "s86",
+                            "lifeCost": 1,
+                            "damageMessage": "Stiskneš spoušť.<BR/>Tvůj výstřel zasáhne nepřítele, ale on stihne odpovědět. Výbuchy otřesou trupem a vzduch zaplní kouř.<BR/>Nepřítel mizí… ale za cenu poškození.<BR/>Ztrácíš 1 život"
+                        },
+                        {
+                            "text": "Pokusit se o únik",
+                            "nextScene": "s87",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s82": {
+                    "text": "Přiblížíš se ke krystalu. Modré světlo pulzuje v pomalém rytmu, který ti rezonuje v hlavě.<BR/>Na okamžik cítíš klid. Sílu. Jako by tě krystal poznal.<BR/>Jeho energie se ustálí… alespoň prozatím.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuj",
+                            "nextScene": "s88",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s83": {
+                    "text": "",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuj",
+                            "nextScene": "s88",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s84": {
+                    "text": "Komunikační kanál zapraská.<BR/>„Identifikujte náklad,\" ozve se chladný, syntetický hlas stanice.<BR/>Cítíš, že nemáš moc času.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Zalhat",
+                            "nextScene": "s89",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Přiznat pravdu",
+                            "nextScene": "s90",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s85": {
+                    "text": "",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuj",
+                            "nextScene": "s78",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s86": {
+                    "text": "",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuj",
+                            "nextScene": "s91",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s87": {
+                    "text": "Motory zařvou na maximum.<BR/>Nepřítel je ale rychlejší. Zaměřovací systém pípá - jsi v pasti.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Nouzový manévr",
+                            "nextScene": "s78",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s88": {
+                    "text": "Krystal se zklidní a jeho světlo zeslábne.<BR/>Loď znovu nabírá stabilitu a ty pokračuješ v letu.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuj",
+                            "nextScene": "s80",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s89": {
+                    "text": "Tvé údaje se rozcházejí s databází stanice.<BR/>Chvíli je ticho… a pak se rozezní poplach.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuj",
+                            "nextScene": "s85",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s90": {
+                    "text": "Stanice mlčí déle, než je ti příjemné.<BR/>Pak tě nechá projet - ale víš, že informace už letí dál galaxií.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuj",
+                            "nextScene": "s91",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s91": {
+                    "text": "Na senzorech se objeví nový signál.<BR/>Rychlý. Agresivní. Lovec odměn.<BR/>Tentokrát už nejde o náklad. Jde o tebe.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Přímý boj",
+                            "nextScene": "s92",
+                            "lifeCost": 1,
+                            "damageMessage": "Souboj je brutální a chaotický.<BR/>Laserové výboje, exploze, přetížení štítů. Loď sotva drží pohromadě.<BR/>Ztrácíš 1 život"
+                        },
+                        {
+                            "text": "Riskantní únik",
+                            "nextScene": "s93",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s92": {
+                    "text": "",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuj",
+                            "nextScene": "s94",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s93": {
+                    "text": "Využiješ moment překvapení a zmizíš v mikroskoku.<BR/>Motory ale kvílí bolestí - tohle by neměly vydržet, ale vydrží.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuj",
+                            "nextScene": "s94",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s94": {
+                    "text": "Domovský sektor je konečně na dosah.<BR/>Krystal ale začíná vibrovat čím dál silněji. Je nestabilní. Hladový.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Stabilizovat krystal",
+                            "nextScene": "s95",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Ignorovat ho",
+                            "nextScene": "s96",
+                            "lifeCost": 1,
+                            "damageMessage": "Ignorování se nevyplácí.<BR/>Krystal vyšlehne další vlnu energie a poškodí palubní systémy.<BR/>Ztrácíš 1 život"
+                        }
+                    ]
+                },
+                "s95": {
+                    "text": "Součástky jiskří, pot ti stéká do očí, ale podaří se ti energii zkrotit.<BR/>Krystal znovu ztichne.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuj",
+                            "nextScene": "s97",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s96": {
+                    "text": "",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuj",
+                            "nextScene": "s97",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s97": {
+                    "text": "Tvá základna je přímo před tebou.<BR/>Poslední obranná zóna, poslední test.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Standardní přiblížení",
+                            "nextScene": "s98",
+                            "lifeCost": 0
+                        },
+                        {
+                            "text": "Nouzový průlet",
+                            "nextScene": "s99",
+                            "lifeCost": 1,
+                            "damageMessage": "Nouzový průlet je šílenství.<BR/>Letíš těsně kolem konstrukcí, štíty jiskří a trup křičí bolestí.<BR/>Ztrácíš 1 život"
+                        }
+                    ]
+                },
+                "s98": {
+                    "text": "Přiblížení je pomalé a napjaté.<BR/>Obranné systémy tě sledují, tvůj identifikační čip tě ale nakonec ohlásí a na stanici otevřou koridor.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuj",
+                            "nextScene": "s100",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s99": {
+                    "text": "",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Pokračuj",
+                            "nextScene": "s100",
+                            "lifeCost": 0
+                        }
+                    ]
+                },
+                "s100": {
+                    "text": "Loď dosedne. Těžce.<BR/>Modrý krystal je vyložen, stabilizován a předán komandérovi Dalíkovi.<BR/>Ten ti připisuje obrovské zásluhy a mnohokrát ti děkuje. Dává tě za příklad ostatním.<BR/>Tvá mise je zdárně u konce a z tvého jména se stane legenda.",
+                    "isSafePoint": false,
+                    "choices": [
+                        {
+                            "text": "Hrát znovu",
                             "nextScene": "start",
                             "lifeCost": 0,
                             "restart": true
                         }
                     ]
-                }
+                },
+                "s": {
+                    "text": "<BR/>",
+                    "isSafePoint": false,
+                    "safePointName": "",
+                    "choices": [
+                        {
+                            "text": "",
+                            "nextScene": "s",
+                            "lifeCost": 0,
+                        },
+                        {
+                            "text": "",
+                            "nextScene": "s",
+                            "lifeCost": 0,
+                        }
+                    ]
+                },
+                "example": {
+                    "text": "",
+                    "isSafePoint": false,
+                    "safePointName": "",
+                    "choices": [
+                        {
+                            "text": "Enter the dark cave - it might provide shelter",
+                            "nextScene": "cave",
+                            "lifeCost": 1,
+                            "damageMessage": "",
+                            "restart": false
+                        },
+                    ]
+                },
             }
         };
 
         let currentLives = gameData.maxLives;
         let currentScene = gameData.startScene;
+        let lastSafePoint = null;
 
-        function updateLivesDisplay() {
+        function updateStatusDisplay() {
             const livesCounter = document.getElementById('livesCounter');
-            livesCounter.textContent = `Lives: ${currentLives}`;
+            const checkpointIndicator = document.getElementById('checkpointIndicator');
+
+            livesCounter.textContent = `Životy: ${currentLives}`;
             if (currentLives <= 1) {
                 livesCounter.classList.add('critical');
             } else {
                 livesCounter.classList.remove('critical');
             }
+
+            if (lastSafePoint) {
+                checkpointIndicator.textContent = `Záchytný bod: ${lastSafePoint.name}`;
+            } else {
+                checkpointIndicator.textContent = 'Žádný záchytný bod';
+            }
         }
 
-        function displayScene(sceneId, damageMessage = null) {
+        function displayScene(sceneId, damageMessage = null, checkpointMessage = null) {
             const scene = gameData.scenes[sceneId];
             const storyText = document.getElementById('storyText');
             const choicesContainer = document.getElementById('choicesContainer');
 
+            // Check if this is a safe point
+            if (scene.isSafePoint) {
+                lastSafePoint = {
+                    scene: sceneId,
+                    name: scene.safePointName,
+                    noLives: currentLives
+                };
+                if (!checkpointMessage) {
+                    checkpointMessage = `✓ ZÁCHYTNÝ BOD ULOŽENÝ: ${scene.safePointName}`;
+                }
+                const checkpointIndicator = document.getElementById('checkpointIndicator');
+                checkpointIndicator.classList.add('active');
+                setTimeout(() => checkpointIndicator.classList.remove('active'), 2000);
+            }
+
+            updateStatusDisplay();
+
             let displayText = scene.text;
-            
+
+            if (checkpointMessage) {
+                displayText = `<div class="checkpoint-message">${checkpointMessage}</div>${scene.text}`;
+            }
+
             if (damageMessage) {
                 displayText = `<div class="warning-message">${damageMessage}</div>${scene.text}`;
             }
@@ -486,18 +1613,24 @@
                 const button = document.createElement('button');
                 button.className = 'choice-button';
                 button.textContent = choice.text;
-                
+
                 button.addEventListener('click', () => {
                     if (choice.restart) {
                         currentLives = gameData.maxLives;
                         currentScene = gameData.startScene;
-                        updateLivesDisplay();
+                        lastSafePoint = null;
+                        updateStatusDisplay();
                         displayScene(currentScene);
                         return;
                     }
 
                     currentLives -= choice.lifeCost;
-                    updateLivesDisplay();
+                    if (choice.lifeReset) {
+                        if (currentLives < gameData.maxLives) {
+                            currentLives = gameData.maxLives;
+                        }
+                    }
+                    updateStatusDisplay();
 
                     if (currentLives <= 0) {
                         gameOver();
@@ -512,28 +1645,47 @@
         }
 
         function gameOver() {
-            const storyText = document.getElementById('storyText');
-            const choicesContainer = document.getElementById('choicesContainer');
+            if (lastSafePoint) {
+                // Respawn at last checkpoint
+                const storyText = document.getElementById('storyText');
+                const choicesContainer = document.getElementById('choicesContainer');
 
-            storyText.innerHTML = '<div class="game-over">GAME OVER<br><br>You succumbed to the dangers of the alien planet. Your story ends here in the darkness...</div>';
-            choicesContainer.innerHTML = '';
+                storyText.innerHTML = '<div class="game-over">ZEMŘEL JSI<br><br>Obnovování na posledním kontrolním bodě...</div>';
+                choicesContainer.innerHTML = '';
 
-            const restartButton = document.createElement('button');
-            restartButton.className = 'restart-button';
-            restartButton.textContent = 'Restart Game';
-            restartButton.addEventListener('click', () => {
-                currentLives = gameData.maxLives;
-                currentScene = gameData.startScene;
-                updateLivesDisplay();
-                displayScene(currentScene);
-            });
+                setTimeout(() => {
+                    currentLives = lastSafePoint.noLives;
+                    currentScene = lastSafePoint.scene;
+                    updateStatusDisplay();
+                    displayScene(currentScene, null, `Obnoveno na ${lastSafePoint.name}`);
+                }, 2000);
+            } else {
+                // No checkpoint, full restart
+                const storyText = document.getElementById('storyText');
+                const choicesContainer = document.getElementById('choicesContainer');
 
-            choicesContainer.appendChild(restartButton);
+                storyText.innerHTML = '<div class="game-over">KONEC HRY<br><br>Podlehl jsi nebezpečím měsíce. Tvůj příběh zde končí v temnotě...</div>';
+                choicesContainer.innerHTML = '';
+
+                const restartButton = document.createElement('button');
+                restartButton.className = 'restart-button';
+                restartButton.textContent = 'Restartovat hru';
+                restartButton.addEventListener('click', () => {
+                    currentLives = gameData.maxLives;
+                    currentScene = gameData.startScene;
+                    lastSafePoint = null;
+                    updateStatusDisplay();
+                    displayScene(currentScene);
+                });
+
+                choicesContainer.appendChild(restartButton);
+            }
         }
 
         // Initialize game
-        updateLivesDisplay();
+        updateStatusDisplay();
         displayScene(currentScene);
     </script>
 </body>
+
 </html>
